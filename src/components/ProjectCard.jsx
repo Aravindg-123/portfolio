@@ -1,88 +1,91 @@
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 22 },
+  hidden: { opacity: 0, y: 26 },
   visible: (i) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.065, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+    transition: { delay: i * 0.07, duration: 0.55, ease: [0.22, 1, 0.36, 1] },
   }),
 };
 
 export default function ProjectCard({ project, index, onClick }) {
+  const ref = useRef(null);
+
+  const onMouseMove = (e) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
+
   return (
     <motion.div
+      ref={ref}
       custom={index}
       variants={cardVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: "-40px" }}
-      whileHover={{ y: -4 }}
-      transition={{ type: "spring", stiffness: 280, damping: 22 }}
+      viewport={{ once: true, margin: "-60px" }}
+      whileHover={{ y: -6 }}
+      transition={{ type: "spring", stiffness: 300, damping: 24 }}
+      onMouseMove={onMouseMove}
       onClick={() => onClick(project)}
-      className="group relative bg-card border border-white/[0.07] p-8 cursor-pointer overflow-hidden"
+      className="card card-hover group relative cursor-pointer overflow-hidden p-9 hover:bg-white/[0.05]"
     >
-      {/* White fill sweep on hover */}
-      <motion.div
-        className="absolute inset-0 bg-white"
-        style={{ scaleY: 0, originY: "100%", transformOrigin: "bottom" }}
-        whileHover={{ scaleY: 1 }}
-        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      {/* Cursor spotlight */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        style={{
+          background:
+            "radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(248,113,113,0.12), transparent 65%)",
+        }}
       />
+      {/* Top gradient line */}
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-500/40 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
-      {/* Hover border highlight */}
-      <div className="absolute inset-0 border border-transparent group-hover:border-white/80 transition-colors duration-300 pointer-events-none" />
-
-      <div className="relative z-10">
-        {/* Meta row */}
-        <div className="flex items-start justify-between mb-7">
-          <span className="text-[10px] font-semibold tracking-[0.26em] uppercase text-white/30 group-hover:text-black/40 transition-colors duration-300">
-            {project.category}
+      <div className="relative z-10 flex flex-col">
+        <div className="mb-8 flex items-start justify-between">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-red-500/20 to-rose-500/20 text-[22px] ring-1 ring-white/10">
+            {project.emoji}
           </span>
-          <span className="text-[10px] font-mono text-white/20 group-hover:text-black/30 transition-colors duration-300">
-            {project.year}
+          <span className="font-mono text-[11px] text-white/25">{project.year}</span>
+        </div>
+
+        <div className="mb-3 flex items-center gap-2">
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-red-300/70">
+            {project.category}
           </span>
         </div>
 
-        {/* Title */}
-        <h3
-          className="text-[1.1rem] font-bold mb-4 leading-snug text-white group-hover:text-black transition-colors duration-300"
-          style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-        >
+        <h3 className="font-display text-[1.18rem] font-semibold leading-snug text-white transition-colors duration-300 group-hover:text-red-200">
           {project.title}
         </h3>
 
-        {/* Desc */}
-        <p className="text-[13px] text-white/42 group-hover:text-black/55 transition-colors duration-300 leading-relaxed mb-7 line-clamp-2">
-          {project.shortDesc}
-        </p>
+        <p className="mt-3 flex-1 text-[13px] font-light leading-relaxed text-white/40">{project.shortDesc}</p>
 
-        {/* Tags */}
-        <div className="flex flex-wrap gap-2 mb-8">
+        <div className="mt-7 flex flex-wrap gap-2">
           {project.tags.slice(0, 3).map((tag) => (
             <span
               key={tag}
-              className="px-2.5 py-[3px] text-[10px] font-medium border border-white/[0.11] group-hover:border-black/20 text-white/45 group-hover:text-black/55 tracking-wide transition-colors duration-300"
+              className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10.5px] font-medium text-white/50"
             >
               {tag}
             </span>
           ))}
           {project.tags.length > 3 && (
-            <span className="px-2 py-[3px] text-[10px] text-white/20 group-hover:text-black/30 transition-colors duration-300">
-              +{project.tags.length - 3}
-            </span>
+            <span className="px-1 py-1 text-[10.5px] text-white/25">+{project.tags.length - 3}</span>
           )}
         </div>
 
-        {/* CTA */}
-        <div className="flex items-center gap-1.5 pt-4 border-t border-white/[0.06] group-hover:border-black/10 transition-colors duration-300">
-          <span className="text-[10px] font-bold tracking-[0.24em] uppercase text-white/28 group-hover:text-black/45 transition-colors duration-300">
-            View Details
-          </span>
+        <div className="mt-7 flex items-center gap-1.5 border-t border-white/8 pt-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35 transition-colors duration-300 group-hover:text-red-200">
+          View case study
           <ArrowUpRight
-            size={12}
-            className="text-white/28 group-hover:text-black/45 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            size={13}
+            className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           />
         </div>
       </div>

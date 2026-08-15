@@ -1,170 +1,180 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { Link2, ExternalLink, Mail, ArrowDown } from "lucide-react";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowDown, ArrowUpRight, Mail, Sparkles } from "lucide-react";
+import { Github, Linkedin } from "../components/icons";
 import { personalInfo } from "../data/portfolio";
-import { useRef } from "react";
 
-const letterVariants = {
-  hidden: { opacity: 0, y: 70, skewY: 5 },
-  visible: (i) => ({
+const fadeUp = {
+  hidden: { opacity: 0, y: 28 },
+  visible: (i = 0) => ({
     opacity: 1,
     y: 0,
-    skewY: 0,
-    transition: { delay: i * 0.038, duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    transition: { delay: i * 0.12, duration: 0.7, ease: [0.22, 1, 0.36, 1] },
   }),
 };
 
-export default function Hero() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y       = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
-  const opacity = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
+function useRotatingRole(roles, interval = 2400) {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setIndex((i) => (i + 1) % roles.length), interval);
+    return () => clearInterval(t);
+  }, [roles.length, interval]);
+  return roles[index];
+}
 
-  const nameParts = personalInfo.name.split("");
+export default function Hero() {
+  const role = useRotatingRole(personalInfo.roles);
 
   return (
     <section
-      ref={ref}
       id="hero"
-      className="bg-main noise relative min-h-screen flex flex-col justify-center items-start px-8 md:px-16 lg:px-24 overflow-hidden"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pb-24 pt-36 md:px-12"
     >
-      {/* Fine grid lines */}
+      {/* Centered radial glow */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px)," +
-            "linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-        }}
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[42rem] w-[52rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-[120px]"
+        style={{ background: "radial-gradient(ellipse, rgba(239,68,68,0.14), transparent 65%)" }}
       />
 
-      {/* Large visible AG monogram */}
-      <div
-        className="absolute right-0 bottom-0 select-none pointer-events-none hidden lg:block"
-        style={{
-          fontFamily: "'Space Grotesk', sans-serif",
-          fontSize: "clamp(220px, 30vw, 460px)",
-          fontWeight: 900,
-          color: "rgba(255,255,255,0.10)",
-          lineHeight: 1,
-          letterSpacing: "-0.04em",
-          userSelect: "none",
-          paddingRight: "0px",
-          paddingBottom: "0px",
-        }}
-      >
-        AG
-      </div>
-
-      {/* Radial glow behind name */}
-      <div
-        className="absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none"
-        style={{
-          width: "55vw",
-          height: "55vw",
-          maxWidth: 700,
-          maxHeight: 700,
-          background: "radial-gradient(ellipse, rgba(255,255,255,0.038) 0%, transparent 65%)",
-          transform: "translate(-30%, -50%)",
-        }}
-      />
-
-      {/* Content */}
-      <motion.div style={{ y, opacity }} className="relative z-10 max-w-5xl pt-16">
-        {/* Pre-label — slides in from left */}
-        <motion.div
-          className="flex items-center gap-3 mb-12"
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <span className="w-7 h-px bg-white/20" />
-          <p className="sec-label">Available for opportunities · 2026</p>
+      <div className="relative flex w-full max-w-3xl flex-col items-center text-center">
+        {/* Availability badge */}
+        <motion.div custom={0} variants={fadeUp} initial="hidden" animate="visible" className="mb-10">
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-4 py-1.5 text-[12px] font-medium text-emerald-300">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            Available for internships & collaborations
+          </span>
         </motion.div>
 
         {/* Name */}
-        <div className="overflow-hidden mb-7">
-          <div className="flex flex-wrap" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            {nameParts.map((char, i) => (
-              <motion.span
-                key={i}
-                custom={i}
-                variants={letterVariants}
-                initial="hidden"
-                animate="visible"
-                className="text-[clamp(3.8rem,9.5vw,8rem)] font-bold leading-[1.04] tracking-tight text-white"
-                style={{
-                  display: char === " " ? "block" : "inline-block",
-                  width: char === " " ? "0.3em" : "auto",
-                }}
-              >
-                {char === " " ? "\u00A0" : char}
-              </motion.span>
-            ))}
-          </div>
-        </div>
+        <h1 className="font-display text-[clamp(3.4rem,10vw,6.5rem)] font-bold leading-[1.05] tracking-tight">
+          <motion.span custom={1} variants={fadeUp} initial="hidden" animate="visible" className="block">
+            {personalInfo.firstName}
+          </motion.span>
+          <motion.span
+            custom={2}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="block text-gradient-animated"
+          >
+            {personalInfo.lastName}
+          </motion.span>
+        </h1>
 
-        {/* Headline — slides in from right */}
-        <motion.p
-          className="text-[15px] md:text-base font-light text-white/45 tracking-wide max-w-lg mb-12 leading-relaxed"
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, delay: 0.58, ease: [0.22, 1, 0.36, 1] }}
+        {/* Rotating role */}
+        <motion.div
+          custom={3}
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          className="mt-10 flex h-9 items-center gap-3"
         >
-          {personalInfo.headline}
+          <span className="h-6 w-[3px] rounded-full bg-gradient-to-b from-red-400 to-rose-500" />
+          <div className="relative overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={role}
+                initial={{ y: 22, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -22, opacity: 0 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="text-lg font-medium text-white/80 md:text-xl"
+              >
+                {role}
+              </motion.p>
+            </AnimatePresence>
+          </div>
+        </motion.div>
+
+        {/* Tagline */}
+        <motion.p
+          custom={4}
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          className="mt-7 max-w-xl text-[15px] font-light leading-relaxed text-white/45 md:text-base"
+        >
+          Computer Science student building <span className="text-white/80">AI-integrated software</span> that
+          ships — from React and Node.js web apps to computer-vision and hardware-cloud systems.
         </motion.p>
 
-        {/* Hairline divider */}
+        {/* CTAs */}
         <motion.div
-          className="w-14 h-px bg-white/15 mb-12"
-          initial={{ scaleX: 0, originX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.55, delay: 0.78 }}
-        />
-
-        {/* Link buttons */}
-        <motion.div
-          className="flex flex-wrap gap-3"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.88 }}
+          custom={5}
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          className="mt-12 flex flex-wrap items-center justify-center gap-4"
         >
-          {[
-            { href: personalInfo.github,             icon: <Link2      size={13} />, label: "GitHub"    },
-            { href: personalInfo.linkedin,           icon: <ExternalLink size={13} />, label: "LinkedIn"  },
-            { href: `mailto:${personalInfo.email}`,  icon: <Mail       size={13} />, label: personalInfo.email },
-          ].map(({ href, icon, label }) => (
-            <motion.a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 px-4 py-2.5 border border-white/14 text-white/45 text-[12px] font-medium tracking-wide hover:border-white/50 hover:text-white/85 transition-all duration-250 bg-white/[0.03]"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.96 }}
-            >
-              {icon}
-              {label}
-            </motion.a>
-          ))}
+          <a
+            href="#projects"
+            className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-red-500 to-rose-500 px-6 py-3 text-[14px] font-semibold text-white shadow-[0_0_28px_rgba(239,68,68,0.4)] transition-all duration-300 hover:shadow-[0_0_44px_rgba(239,68,68,0.6)] hover:brightness-110"
+          >
+            <Sparkles size={16} />
+            View Projects
+            <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
+          <a
+            href={`mailto:${personalInfo.email}`}
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-[14px] font-medium text-white/70 transition-all duration-300 hover:border-white/40 hover:text-white"
+          >
+            <Mail size={16} />
+            Get in touch
+          </a>
         </motion.div>
-      </motion.div>
+
+        {/* Socials */}
+        <motion.div
+          custom={6}
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          className="mt-14 flex flex-col items-center gap-5 sm:flex-row sm:gap-0"
+        >
+          <div className="flex items-center gap-3">
+            {[
+              { href: personalInfo.github, icon: <Github size={17} />, label: "GitHub" },
+              { href: personalInfo.linkedin, icon: <Linkedin size={17} />, label: "LinkedIn" },
+            ].map(({ href, icon, label }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={label}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 text-white/50 transition-all duration-300 hover:-translate-y-1 hover:border-red-400/50 hover:text-white hover:shadow-[0_8px_24px_rgba(239,68,68,0.3)]"
+              >
+                {icon}
+              </a>
+            ))}
+          </div>
+          <span className="hidden h-px w-12 bg-white/10 sm:block" />
+          <a
+            href={`mailto:${personalInfo.email}`}
+            className="font-mono text-[13px] text-white/35 transition-colors duration-300 hover:text-white/80"
+          >
+            {personalInfo.email}
+          </a>
+        </motion.div>
+      </div>
 
       {/* Scroll cue */}
-      <motion.div
-        className="absolute bottom-9 left-8 md:left-16 lg:left-24 flex items-center gap-3"
+      <motion.a
+        href="#about"
+        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-white/30 transition-colors hover:text-white/70"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.4 }}
+        transition={{ delay: 1.2 }}
+        aria-label="Scroll to about"
       >
-        <motion.div
-          className="w-px h-8 bg-white/15"
-          animate={{ scaleY: [1, 0.35, 1] }}
-          transition={{ repeat: Infinity, duration: 2.2, ease: "easeInOut" }}
-          style={{ originY: 0 }}
-        />
-        <span className="sec-label" style={{ letterSpacing: "0.28em" }}>Scroll</span>
-      </motion.div>
+        <span className="text-[10px] font-semibold tracking-[0.3em] uppercase">Scroll</span>
+        <motion.span animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}>
+          <ArrowDown size={15} />
+        </motion.span>
+      </motion.a>
     </section>
   );
 }

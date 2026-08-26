@@ -12,7 +12,8 @@ export const personalInfo = {
   ],
   email: "aravindg826@gmail.com",
   github: "https://github.com/Aravindg-123",
-  linkedin: "https://www.linkedin.com/in/aravind-g-4a6773293/",
+  linkedin: "https://www.linkedin.com/in/aravind-g-a194b3326/",
+  leetcode: "https://leetcode.com/u/Aravind_321/",
   location: "Chennai, Tamil Nadu, India",
   institution: "Vellore Institute of Technology Chennai",
   degree: "B.Tech in Computer Science, Expected Jul 2026",
@@ -36,7 +37,7 @@ export const highlights = [
 ];
 
 export const stats = [
-  { value: 6, suffix: "+", label: "Projects", desc: "Shipped end-to-end" },
+  { value: 6, suffix: "+", label: "Projects", desc: "Built" },
   { value: 3, suffix: "+", label: "Certifications", desc: "IBM · NPTEL · CodeChef" },
   { value: 2, suffix: "+", label: "Tech Domains", desc: "AI · Web · IoT" },
 ];

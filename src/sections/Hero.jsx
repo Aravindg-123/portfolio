@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Mail, Sparkles } from "lucide-react";
-import { Github, Linkedin } from "../components/icons";
+import { Github, Linkedin, Leetcode } from "../components/icons";
 import { personalInfo } from "../data/portfolio";
 
 const fadeUp = {
@@ -50,15 +50,15 @@ export default function Hero() {
 
         {/* Name */}
         <h1 className="font-display text-[clamp(3.4rem,10vw,6.5rem)] font-bold leading-[1.05] tracking-tight">
-          <motion.span custom={1} variants={fadeUp} initial="hidden" animate="visible" className="block">
-            {personalInfo.firstName}
+          <motion.span custom={1} variants={fadeUp} initial="hidden" animate="visible">
+            {personalInfo.firstName}{" "}
           </motion.span>
           <motion.span
             custom={2}
             variants={fadeUp}
             initial="hidden"
             animate="visible"
-            className="block text-gradient-animated"
+            className="text-gradient-animated"
           >
             {personalInfo.lastName}
           </motion.span>
@@ -95,9 +95,10 @@ export default function Hero() {
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          className="mt-7 max-w-xl text-[15px] font-light leading-relaxed text-white/45 md:text-base"
+          className="mt-7 max-w-xl text-[15px] font-normal leading-relaxed md:text-base"
+          style={{ color: "rgba(255,255,255,0.75)" }}
         >
-          Computer Science student building <span className="text-white/80">AI-integrated software</span> that
+          Computer Science student building AI-integrated software that
           ships — from React and Node.js web apps to computer-vision and hardware-cloud systems.
         </motion.p>
 
@@ -138,6 +139,7 @@ export default function Hero() {
             {[
               { href: personalInfo.github, icon: <Github size={17} />, label: "GitHub" },
               { href: personalInfo.linkedin, icon: <Linkedin size={17} />, label: "LinkedIn" },
+              { href: personalInfo.leetcode, icon: <Leetcode size={17} />, label: "LeetCode" },
             ].map(({ href, icon, label }) => (
               <a
                 key={label}

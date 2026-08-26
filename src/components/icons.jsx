@@ -27,3 +27,15 @@ export function Linkedin({ size = 24, className = "" }) {
     </svg>
   );
 }
+
+export function Leetcode({ size = 24, className = "" }) {
+  return (
+    <span
+      className={`inline-flex items-center justify-center font-display font-bold text-[10px] tracking-tight ${className}`}
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      LC
+    </span>
+  );
+}
